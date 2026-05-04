@@ -1,3 +1,7 @@
+
+const BASE_URL = 'https://pinto-task-manager.onrender.com';
+
+/* ---------- TOKEN HELPERS ---------- */
 function saveToken(token) {
   localStorage.setItem('token', token);
 }
@@ -20,6 +24,7 @@ function showOutput(data) {
     typeof data === 'string' ? data : JSON.stringify(data, null, 2);
 }
 
+/* ---------- API FETCH ---------- */
 async function apiFetch(path, options = {}) {
   const token = getToken();
 
@@ -32,7 +37,8 @@ async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
+  // 
+  const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers
   });
@@ -64,10 +70,8 @@ document.getElementById('signup-btn').addEventListener('click', async () => {
   try {
     const { response, data } = await apiFetch('/users', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
-    
 
     if (!response.ok) {
       msg.textContent = typeof data === 'string' ? data : 'Signup failed';
@@ -158,27 +162,6 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
   }
 });
 
-/* ---------- LOGOUT ALL ---------- */
-document.getElementById('logout-all-btn').addEventListener('click', async () => {
-  try {
-    const { response } = await apiFetch('/users/logoutAll', {
-      method: 'POST'
-    });
-
-    if (!response.ok) {
-      showOutput('Logout all failed');
-      return;
-    }
-
-    clearToken();
-    setSessionStatus();
-    showOutput('Logged out from all sessions');
-    document.getElementById('task-list').innerHTML = '';
-  } catch {
-    showOutput('Logout all error');
-  }
-});
-
 /* ---------- CREATE TASK ---------- */
 document.getElementById('create-task-btn').addEventListener('click', async () => {
   const msg = document.getElementById('task-msg');
@@ -246,7 +229,6 @@ async function loadTasks() {
         <div class="task-info">
           <h3>${escapeHtml(task.title || 'Untitled Task')}</h3>
           <p class="task-meta">Completed: ${task.completed ? 'Yes' : 'No'}</p>
-         
         </div>
         <div class="task-actions">
           <button class="btn-success" data-action="complete" data-id="${task._id}">
@@ -262,58 +244,6 @@ async function loadTasks() {
     });
   } catch {
     msg.textContent = 'Error loading tasks';
-  }
-}
-
-/* ---------- TASK ACTIONS ---------- */
-document.getElementById('task-list').addEventListener('click', async (event) => {
-  const button = event.target.closest('button');
-  if (!button) return;
-
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-
-  if (action === 'complete') {
-    await markTaskComplete(id);
-  }
-
-  if (action === 'delete') {
-    await deleteTask(id);
-  }
-});
-
-async function markTaskComplete(id) {
-  try {
-    const { response } = await apiFetch(`/tasks/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ completed: true })
-    });
-
-    if (!response.ok) {
-      showOutput('Could not update task');
-      return;
-    }
-
-    loadTasks();
-  } catch {
-    showOutput('Task update error');
-  }
-}
-
-async function deleteTask(id) {
-  try {
-    const { response } = await apiFetch(`/tasks/${id}`, {
-      method: 'DELETE'
-    });
-
-    if (!response.ok) {
-      showOutput('Could not delete task');
-      return;
-    }
-
-    loadTasks();
-  } catch {
-    showOutput('Task delete error');
   }
 }
 
