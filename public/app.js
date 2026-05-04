@@ -1,5 +1,5 @@
 
-const BASE_URL = 'https://pinto-task-manager.onrender.com';
+const BASE_URL = '';
 
 /* ---------- TOKEN HELPERS ---------- */
 function saveToken(token) {
